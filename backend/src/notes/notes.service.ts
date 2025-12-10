@@ -1,4 +1,65 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Note } from './dto/entities/note.entity';
+import { CreateNoteDto } from './dto/create-note.dto';
+import { UpdateNoteDto } from './dto/update-note.dto';
 
 @Injectable()
-export class NotesService {}
+export class NotesService {
+  constructor(
+    @InjectRepository(Note)
+    private notesRepository: Repository<Note>,
+  ) {}
+
+  create(dto: CreateNoteDto): Promise<Note> {
+    const note = this.notesRepository.create({
+      ...dto,
+      archived: false,
+    });
+    return this.notesRepository.save(note);
+  }
+
+  async update(id: string, dto: UpdateNoteDto): Promise<Note> {
+    const note = await this.notesRepository.findOne({ where: { id } });
+    if (!note) throw new NotFoundException('Note not found');
+
+    Object.assign(note, dto);
+    return this.notesRepository.save(note);
+  }
+
+  findActive(): Promise<Note[]> {
+    return this.notesRepository.find({
+      where: { archived: false },
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  findArchived(): Promise<Note[]> {
+    return this.notesRepository.find({
+      where: { archived: true },
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  async archive(id: string): Promise<Note> {
+    const note = await this.notesRepository.findOne({ where: { id } });
+    if (!note) throw new NotFoundException('Note not found');
+
+    note.archived = true;
+    return this.notesRepository.save(note);
+  }
+
+  async unarchive(id: string): Promise<Note> {
+    const note = await this.notesRepository.findOne({ where: { id } });
+    if (!note) throw new NotFoundException('Note not found');
+
+    note.archived = false;
+    return this.notesRepository.save(note);
+  }
+
+  async remove(id: string): Promise<void> {
+    const res = await this.notesRepository.delete(id);
+    if (res.affected === 0) throw new NotFoundException('Note not found');
+  }
+}
