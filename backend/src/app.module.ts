@@ -15,7 +15,7 @@ import { NotesModule } from './notes/notes.module';
       password: 'notes_password',
       database: 'notes_db',
       entities: [__dirname + '/**/*.entity.{js,ts}'],
-      synchronize: true,
+      synchronize: false,
       logging: true,
     }),
     NotesModule,
