@@ -3,7 +3,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { NotesModule } from './notes/notes.module';
-// import { Note } from './notes/note.entity';
+import { TagsModule } from './tags/tags.module';
 
 @Module({
   imports: [
@@ -19,6 +19,7 @@ import { NotesModule } from './notes/notes.module';
       logging: true,
     }),
     NotesModule,
+    TagsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -1,30 +1,55 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { Note } from './dto/entities/note.entity';
+import { In, Repository } from 'typeorm';
+import { Note } from './note.entity';
 import { CreateNoteDto } from './dto/create-note.dto';
 import { UpdateNoteDto } from './dto/update-note.dto';
+import { Tag } from 'src/tags/tag.entity';
 
 @Injectable()
 export class NotesService {
   constructor(
     @InjectRepository(Note)
     private notesRepository: Repository<Note>,
+
+    @InjectRepository(Tag)
+    private tagRepository: Repository<Tag>,
   ) {}
 
-  create(dto: CreateNoteDto): Promise<Note> {
+  async create(dto: CreateNoteDto): Promise<Note> {
     const note = this.notesRepository.create({
-      ...dto,
+      title: dto.title,
+      content: dto.content,
       archived: false,
     });
+
+    if (dto.tags?.length) {
+      const tags = await this.tagRepository.findBy({
+        id: In(dto.tags),
+      });
+      note.tags = tags;
+    }
+
     return this.notesRepository.save(note);
   }
 
   async update(id: string, dto: UpdateNoteDto): Promise<Note> {
-    const note = await this.notesRepository.findOne({ where: { id } });
+    const note = await this.notesRepository.findOne({
+      where: { id },
+      relations: ['tags'],
+    });
     if (!note) throw new NotFoundException('Note not found');
 
-    Object.assign(note, dto);
+    note.title = dto.title ?? note.title;
+    note.content = dto.content ?? note.content;
+
+    if (dto.tags) {
+      const tags = await this.tagRepository.findBy({
+        id: In(dto.tags),
+      });
+      note.tags = tags;
+    }
+
     return this.notesRepository.save(note);
   }
 
@@ -32,6 +57,7 @@ export class NotesService {
     return this.notesRepository.find({
       where: { archived: false },
       order: { createdAt: 'DESC' },
+      relations: ['tags'],
     });
   }
 
@@ -39,6 +65,7 @@ export class NotesService {
     return this.notesRepository.find({
       where: { archived: true },
       order: { createdAt: 'DESC' },
+      relations: ['tags'],
     });
   }
 

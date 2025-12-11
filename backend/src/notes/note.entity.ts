@@ -4,7 +4,10 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  ManyToMany,
+  JoinTable,
 } from 'typeorm';
+import { Tag } from '../tags/tag.entity';
 
 @Entity()
 export class Note {
@@ -25,4 +28,8 @@ export class Note {
 
   @UpdateDateColumn()
   updatedAt: Date;
+
+  @ManyToMany(() => Tag, (tag) => tag.notes)
+  @JoinTable()
+  tags: Tag[];
 }
