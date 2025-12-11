@@ -6,6 +6,7 @@ import {
   Delete,
   Param,
   Body,
+  Query,
 } from '@nestjs/common';
 import { NotesService } from './notes.service';
 import { CreateNoteDto } from './dto/create-note.dto';
@@ -28,6 +29,11 @@ export class NotesController {
   @Get('archived')
   findArchived() {
     return this.notesService.findArchived();
+  }
+
+  @Get()
+  findByFilter(@Query('tagId') tagId?: string) {
+    return this.notesService.findByFilter(tagId);
   }
 
   @Patch(':id')

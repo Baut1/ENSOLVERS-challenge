@@ -69,6 +69,21 @@ export class NotesService {
     });
   }
 
+  async findByFilter(tagId?: string): Promise<Note[]> {
+    if (tagId) {
+      return this.notesRepository.find({
+        where: {
+          archived: false,
+          tags: { id: tagId },
+        },
+        relations: ['tags'],
+        order: { createdAt: 'DESC' },
+      });
+    }
+
+    return this.findActive();
+  }
+
   async archive(id: string): Promise<Note> {
     const note = await this.notesRepository.findOne({ where: { id } });
     if (!note) throw new NotFoundException('Note not found');
