@@ -1,4 +1,4 @@
-import { IsOptional, IsString } from 'class-validator';
+import { IsArray, IsOptional, IsString, IsUUID } from 'class-validator';
 
 export class UpdateNoteDto {
   @IsString()
@@ -8,4 +8,9 @@ export class UpdateNoteDto {
   @IsString()
   @IsOptional()
   content?: string;
+
+  @IsOptional()
+  @IsArray()
+  @IsUUID('4', { each: true })
+  tags?: string[];
 }

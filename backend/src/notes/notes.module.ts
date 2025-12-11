@@ -2,10 +2,11 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { NotesController } from './notes.controller';
 import { NotesService } from './notes.service';
-import { Note } from './dto/entities/note.entity';
+import { Note } from './note.entity';
+import { Tag } from 'src/tags/tag.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Note])],
+  imports: [TypeOrmModule.forFeature([Note, Tag])],
   controllers: [NotesController],
   providers: [NotesService],
 })
