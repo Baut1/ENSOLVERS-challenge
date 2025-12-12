@@ -3,7 +3,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { NotesModule } from './notes/notes.module';
-import { Note } from './notes/note.entity';
+import { TagsModule } from './tags/tags.module';
 
 @Module({
   imports: [
@@ -14,11 +14,12 @@ import { Note } from './notes/note.entity';
       username: 'notes_user',
       password: 'notes_password',
       database: 'notes_db',
-      entities: [Note],
+      entities: [__dirname + '/**/*.entity.{js,ts}'],
       synchronize: false,
       logging: true,
     }),
     NotesModule,
+    TagsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
